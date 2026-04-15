@@ -8,10 +8,15 @@ export default function App() {
   const [inputMessage, setInputMessage] = useState("");
   const [user, setUser] = useState("");
   const [ready, setReady] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  
   const listRef = useRef(null);
+  const mediaRecorder = useRef(null);
+  const audioChunks = useRef([]);
 
   useEffect(() => {
-    const s = io("http://localhost:3000");
+    // CAMBIA ESTA URL por la de tu túnel del puerto 3000 si cambia el ID
+    const s = io("https://9c5tf6wd-3000.use2.devtunnels.ms");
     setSocket(s);
     s.on("message", (msgs) => setMessages(msgs));
     return () => s.disconnect();
@@ -19,83 +24,113 @@ export default function App() {
 
   useEffect(() => {
     if (listRef.current) {
-      listRef.current.scrollTop = listRef.current.scrollHeight;
+      listRef.current.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
     }
   }, [messages]);
 
+  // --- LÓGICA DE AUDIO ---
+  const startRecording = async () => {
+    if (!navigator.mediaDevices) return alert("Conexión no segura para audio.");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder.current = new MediaRecorder(stream);
+      audioChunks.current = [];
+      mediaRecorder.current.ondataavailable = (e) => audioChunks.current.push(e.data);
+      mediaRecorder.current.onstop = () => {
+        const audioBlob = new Blob(audioChunks.current, { type: "audio/webm" });
+        const reader = new FileReader();
+        reader.readAsDataURL(audioBlob);
+        reader.onloadend = () => {
+          socket.emit("message", { user, audio: reader.result, time: getTime() });
+        };
+        stream.getTracks().forEach(t => t.stop());
+      };
+      mediaRecorder.current.start();
+      setIsRecording(true);
+    } catch (e) { console.error(e); }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorder.current && isRecording) {
+      mediaRecorder.current.stop();
+      setIsRecording(false);
+    }
+  };
+
+  const getTime = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!socket || !inputMessage.trim() || !user.trim()) return;
-    const now = new Date();
-    const horaLocal = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    socket.emit("message", { user, text: inputMessage.trim(), time: horaLocal });
+    if (!inputMessage.trim()) return;
+    socket.emit("message", { user, text: inputMessage.trim(), time: getTime() });
     setInputMessage("");
   };
 
-  const handleEnterName = (e) => {
-    e.preventDefault();
-    if (user.trim()) setReady(true);
+  const handleImage = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => socket.emit("message", { user, image: reader.result, time: getTime() });
+      reader.readAsDataURL(file);
+    }
   };
 
   return (
-    <div className="chat-page">
-      <div className="chat-box">
-        <header className="chat-header">
-          <h1>💬 Mini Chat WebSocket</h1>
-          {ready && <span className="user-label">Conectado como {user}</span>}
-        </header>
-
-        {!ready ? (
-          <form onSubmit={handleEnterName} className="name-form">
-            <h2>Ingresa tu nombre</h2>
-            <input
-              className="name-input"
-              placeholder="Tu nombre"
-              value={user}
-              onChange={(e) => setUser(e.target.value)}
-            />
-            <button className="enter-btn" type="submit">
-              Entrar al chat
-            </button>
+    <div className="chat-container">
+      {!ready ? (
+        <div className="login-card">
+          <h2>💬 Operación Pijao Chat</h2>
+          <form onSubmit={(e) => { e.preventDefault(); if(user) setReady(true); }} className="login-form">
+            <input placeholder="Tu nombre..." value={user} onChange={(e) => setUser(e.target.value)} autoFocus />
+            <button type="submit">Entrar</button>
           </form>
-        ) : (
-          <>
-            <div ref={listRef} className="messages">
-              {messages.length === 0 && (
-                <div className="no-msg">Sin mensajes aún. Empieza la conversación.</div>
-              )}
-              {messages.map((msg, idx) => {
-                const isMe = msg.user === user;
-                return (
-                  <div key={idx} className={`message-row ${isMe ? "me" : "other"}`}>
-                    <div className={`message-bubble ${isMe ? "me-bubble" : "other-bubble"}`}>
-                      <div className="msg-info">
-                        <span className="msg-user">{msg.user}</span>
-                        <span className="msg-time">{msg.time}</span>
-                      </div>
-                      <div className="msg-text">{msg.text}</div>
+        </div>
+      ) : (
+        <div className="chat-window">
+          <header className="chat-header">
+            <div className="status-dot"></div>
+            <h1>Sala General - {user}</h1>
+          </header>
+
+          <div ref={listRef} className="messages-area">
+            {messages.map((msg, idx) => {
+              const isMe = msg.user === user;
+              return (
+                <div key={idx} className={`message-wrapper ${isMe ? "me" : "other"}`}>
+                  <div className="message-content">
+                    {!isMe && <span className="sender-name">{msg.user}</span>}
+                    <div className="bubble">
+                      {msg.text && <p>{msg.text}</p>}
+                      {msg.image && <img src={msg.image} className="chat-img" alt="pic" />}
+                      {msg.audio && <audio controls src={msg.audio} className="chat-audio" />}
+                      <span className="timestamp">{msg.time}</span>
                     </div>
                   </div>
-                );
-              })}
-            </div>
+                </div>
+              );
+            })}
+          </div>
 
-            <form onSubmit={handleSubmit} className="send-form">
-              <input
-                className="msg-input"
-                placeholder="Escribe un mensaje..."
-                value={inputMessage}
-                onChange={(e) => setInputMessage(e.target.value)}
-              />
-              <button className="send-btn" type="submit">
-                Enviar
-              </button>
-            </form>
-          </>
-        )}
-      </div>
+          <form onSubmit={handleSubmit} className="input-area">
+            <label className="icon-btn">
+              📷 <input type="file" accept="image/*" onChange={handleImage} style={{display:"none"}}/>
+            </label>
+            <input 
+              placeholder={isRecording ? "Grabando..." : "Mensaje..."} 
+              value={inputMessage} 
+              onChange={(e) => setInputMessage(e.target.value)}
+              disabled={isRecording}
+            />
+            <button 
+              type="button" 
+              className={`mic-btn ${isRecording ? "active" : ""}`}
+              onMouseDown={startRecording} onMouseUp={stopRecording}
+              onTouchStart={startRecording} onTouchEnd={stopRecording}
+            > 🎤 </button>
+            <button type="submit" disabled={!inputMessage.trim()}> 🚀 </button>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
-
-

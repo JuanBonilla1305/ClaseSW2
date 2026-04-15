@@ -1,0 +1,257 @@
+:root {
+  --primary: #6366f1;
+  --primary-dark: #4f46e5;
+  --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --me-bubble: #6366f1;
+  --other-bubble: #ffffff;
+  --text-dark: #1f2937;
+  --text-light: #6b7280;
+}
+
+body, html {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--bg-gradient);
+}
+
+.chat-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+/* LOGIN CARD */
+.login-card {
+  background: white;
+  padding: 40px;
+  border-radius: 24px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  width: 100%;
+  max-width: 400px;
+}
+
+.login-icon { font-size: 50px; margin-bottom: 20px; }
+.login-card h2 { margin: 0 0 10px; color: var(--text-dark); }
+.login-card p { color: var(--text-light); margin-bottom: 30px; }
+
+.login-form input {
+  width: 100%;
+  padding: 15px;
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  font-size: 16px;
+  box-sizing: border-box;
+  margin-bottom: 20px;
+  transition: border-color 0.3s;
+}
+
+.login-form input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.login-form button {
+  width: 100%;
+  padding: 15px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.3s;
+}
+
+.login-form button:hover {
+  background: var(--primary-dark);
+  transform: translateY(-2px);
+}
+
+/* CHAT WINDOW */
+.chat-window {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  width: 100%;
+  max-width: 900px;
+  height: 80vh;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.chat-header {
+  padding: 20px 30px;
+  background: white;
+  border-bottom: 1px solid #f3f4f6;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.status-dot {
+  width: 12px;
+  height: 12px;
+  background: #10b981;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #d1fae5;
+}
+
+.header-info h1 { font-size: 18px; margin: 0; color: var(--text-dark); }
+.header-info span { font-size: 13px; color: var(--text-light); }
+
+/* MESSAGES AREA */
+.messages-area {
+  flex: 1;
+  padding: 20px 30px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  background: #f9fafb;
+}
+
+.message-wrapper { display: flex; width: 100%; }
+.message-wrapper.me { justify-content: flex-end; }
+
+.message-content { max-width: 70%; display: flex; flex-direction: column; }
+.sender-name { font-size: 12px; color: var(--text-light); margin-bottom: 4px; margin-left: 12px; }
+
+.bubble {
+  padding: 12px 18px;
+  border-radius: 20px;
+  position: relative;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.bubble p { margin: 0; line-height: 1.5; font-size: 15px; }
+
+.me .bubble {
+  background: var(--primary);
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+
+.other .bubble {
+  background: white;
+  color: var(--text-dark);
+  border-bottom-left-radius: 4px;
+  border: 1px solid #f3f4f6;
+}
+
+.timestamp {
+  font-size: 10px;
+  margin-top: 5px;
+  display: block;
+  opacity: 0.7;
+  text-align: right;
+}
+
+/* INPUT AREA */
+.input-area {
+  padding: 20px 30px;
+  background: white;
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.input-area input {
+  flex: 1;
+  padding: 14px 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 30px;
+  outline: none;
+  background: #f3f4f6;
+  transition: all 0.3s;
+}
+
+.input-area input:focus {
+  background: white;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.input-area button {
+  background: var(--primary);
+  color: white;
+  border: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.input-area button:hover:not(:disabled) {
+  transform: scale(1.1);
+  background: var(--primary-dark);
+}
+
+.input-area button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Custom Scrollbar */
+.messages-area::-webkit-scrollbar { width: 6px; }
+.messages-area::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 10px; }
+
+/* --- COPIA Y PEGA ESTO AL FINAL DE TU ARCHIVO App.css --- */
+
+/* Formato uniforme para todas las imágenes del chat */
+.chat-img {
+  width: 300px;           /* Ancho fijo */
+  height: 300px;          /* Alto fijo para hacerlas cuadradas */
+  object-fit: cover;      /* MAGIA: Recorta la imagen para que llene el cuadro sin estirarse */
+  border-radius: 12px;
+  margin-top: 8px;
+  display: block;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+/* Efecto visual al pasar el mouse */
+.chat-img:hover {
+  transform: scale(1.02);
+  filter: brightness(0.9);
+}
+
+/* Ajuste para el botón de adjuntar (clip/cámara) */
+.file-label {
+  cursor: pointer;
+  color: #6b7280;
+  padding: 5px;
+  display: flex;
+  align-items: center;
+  transition: color 0.2s, transform 0.2s;
+}
+
+.file-label:hover {
+  color: var(--primary);
+  transform: scale(1.1);
+}
+
+/* Asegurar que las burbujas se ajusten al tamaño de la imagen */
+.bubble {
+  max-width: fit-content; /* La burbuja se ajusta al ancho de la imagen */
+}
+
+/* Media query para celulares (para que la imagen no se salga de la pantalla) */
+@media (max-width: 480px) {
+  .chat-img {
+    width: 200px;
+    height: 200px;
+  }
+}

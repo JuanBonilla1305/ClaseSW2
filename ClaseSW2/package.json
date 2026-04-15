@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "express": "^5.1.0",
+    "mongoose": "^9.4.1",
     "socket.io": "^4.8.1"
   },
   "devDependencies": {
